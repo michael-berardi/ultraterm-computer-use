@@ -13,10 +13,10 @@
 </p>
 
 <p align="center">
-  <a href="https://github.com/michael-berardi/ultraterm-computer-use/releases/latest"><img src="https://img.shields.io/github/v/release/michael-berardi/ultraterm-computer-use?label=release" alt="Latest release" /></a>
-  <a href="LICENSE"><img src="https://img.shields.io/github/license/michael-berardi/ultraterm-computer-use" alt="MIT License" /></a>
-  <img src="https://img.shields.io/badge/platform-macOS%20%7C%20Linux%20%7C%20Windows-lightgrey" alt="macOS, Linux and Windows" />
-  <img src="https://img.shields.io/badge/tools-9%20to%2011-8A2BE2" alt="Nine to eleven tools" />
+  <a href="https://github.com/michael-berardi/ultraterm-computer-use/releases/latest"><img src="https://img.shields.io/github/v/release/michael-berardi/ultraterm-computer-use?style=flat-square&label=release" alt="Latest release" /></a>
+  <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-green?style=flat-square" alt="MIT License" /></a>
+  <img src="https://img.shields.io/badge/platform-macOS%20%C2%B7%20Linux%20%C2%B7%20Windows-555?style=flat-square" alt="macOS, Linux and Windows" />
+  <img src="https://img.shields.io/badge/tools-9%20to%2011-6d28d9?style=flat-square" alt="Nine to eleven tools" />
 </p>
 
 UltraTerm Computer Use lets shell-capable agents inspect and control desktop apps through a CLI and skill. An optional stdio MCP server exposes the same tools. It runs locally and sends no telemetry; your agent host decides where returned screenshots and text go.
@@ -129,6 +129,8 @@ For a host that can run MCP tools but not shell commands, `ultraterm-computer-us
 
 Installer helpers write that entry for common clients: `ultraterm-computer-use install-codex-mcp`, `install-claude-mcp`, `install-gemini-mcp`, `install-opencode-mcp`. The Codex plugin does not register the server by default; `plugins/ultraterm-computer-use/optional/mcp.json` is the opt-in entry (see the plugin's `README.md`). On Linux and Windows the CLI keeps state only inside one process, so read-then-act flows there use `call --calls` or this server.
 
+If UltraTerm Computer Use let your agents drive local apps without taking over your screen, starring the repo helps others find it. Rough edges → [open an issue](https://github.com/michael-berardi/ultraterm-computer-use/issues).
+
 ## Commands
 
 See the [CLI reference](docs/cli.md) for tool flags, capture limits, errors and exit statuses.
@@ -165,5 +167,7 @@ Swift 6.2 or newer is required for the macOS app. Go 1.22+ builds the Linux and 
 UltraTerm Computer Use is released under the [MIT License](./LICENSE). It began from [`iFurySt/open-codex-computer-use`](https://github.com/iFurySt/open-codex-computer-use); [`THIRD_PARTY_NOTICES.md`](./THIRD_PARTY_NOTICES.md) preserves upstream and third-party attribution.
 
 ---
+
+**Works well with** [OverSeer Browser](https://github.com/michael-berardi/overseer-browser) (isolated Chromium CLI) · [Rusty Mirror](https://github.com/michael-berardi/rusty-mirror) (Tauri testing twin) · [UTP](https://github.com/michael-berardi/ultraterm-protocol) (terminal IPC) · [All projects →](https://github.com/michael-berardi)
 
 Part of [Pareto Cybernetics](https://paretocybernetics.com/projects/ultraterm-computer-use/): free, private, open-source tools for working with AI agents.
