@@ -6,6 +6,8 @@ UltraTerm Computer Use lets an AI agent use the apps on your computer: see a win
 
 [Website](https://paretocybernetics.com/projects/ultraterm-computer-use/) · [Guide](docs/guide.md) · [Commands](docs/cli.md) · [Releases](https://github.com/michael-berardi/ultraterm-computer-use/releases) · [Changelog](CHANGELOG.md)
 
+Some work only happens in desktop apps, where a coding agent normally cannot follow. This gives it eyes and hands there.
+
 On a Mac, the agent works in the background, so you can keep using your mouse and keyboard. It works on Linux and Windows too, with [some limits](docs/background-operation.md).
 
 ## Install
