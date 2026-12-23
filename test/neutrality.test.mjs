@@ -99,6 +99,8 @@ const personalFiles = [...new Set([...shipped, ...[...SHIPPED_DIRS, "test", "tes
 
 // Only this repository's own canonical GitHub URL forms may carry the owner name, in README and docs.
 const OWN_URL = /(?:https?:\/\/(?:raw\.githubusercontent\.com|github\.com)|https?:\/\/img\.shields\.io\/github\/[a-z-]+(?:\/[a-z-]+)*)\/michael-berardi\/ultraterm-computer-use(?![\w.-])/g;
+// The publisher's page for this project is public branding too, as the README's last line is.
+const OWN_PAGE = /https:\/\/paretocybernetics\.com\/projects\/ultraterm-computer-use\//g;
 const isDoc = (file) => /\.md$/i.test(file) && (file.endsWith("README.md") || relative(root, file).startsWith("docs/"));
 
 function scanFiles(files, patterns = [MODEL_CHOICE, PERSONAL]) {
@@ -110,7 +112,7 @@ function scanFiles(files, patterns = [MODEL_CHOICE, PERSONAL]) {
     )
     // The README credits the publisher on one line; it is public branding, not an operator identity.
     .filter(([file, , line]) => !(file.endsWith("README.md") && line.startsWith("Part of [Pareto Cybernetics](https://paretocybernetics.com/")))
-    .map(([file, line, text]) => [file, line, isDoc(file) ? text.replace(OWN_URL, "") : text])
+    .map(([file, line, text]) => [file, line, isDoc(file) ? text.replace(OWN_URL, "").replace(OWN_PAGE, "") : text])
     .filter(([, , line]) => patterns.some((pattern) => pattern.test(line)))
     .map(([file, line, text]) => `${relative(root, file)}:${line}: ${text.trim().slice(0, 120)}`);
 }
