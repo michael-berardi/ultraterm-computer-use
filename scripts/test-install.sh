@@ -8,10 +8,13 @@ set -euo pipefail
 #
 # The tarball must be a real published release tarball (download it from the repository's GitHub release).
 # The fixture is served with a short-lived python3 http.server on UTCU_TEST_PORT (default 18791).
-# Container phases use Docker Desktop's host.docker.internal to reach that server, one container at a time.
+# Container phases run under Linack when installed, else Docker (CONTAINER_ENGINE=docker|linack chooses), and use host.docker.internal to reach that server, one container at a time.
 # UTCU_TEST_PWSH_IMAGE / UTCU_TEST_PWSH_PLATFORM override the PowerShell image (for example
 # mcr.microsoft.com/powershell:amd64 with --platform linux/amd64 when no native arm64 image is present).
 
+# Linux containers run in Linack microVMs when linack is installed, else in Docker. CONTAINER_ENGINE=docker|linack chooses.
+engine="${CONTAINER_ENGINE:-}"
+if [ -z "$engine" ]; then engine=docker; ! command -v linack >/dev/null 2>&1 || engine=linack; fi
 repo_root="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 tarball="${UTCU_TEST_TARBALL:-}"
 port="${UTCU_TEST_PORT:-18791}"
@@ -142,7 +145,7 @@ pwsh_platform_args=()
 
 if [[ "$run_linux" -eq 1 ]]; then
   echo "== Linux container: fetch-Node install, upgrade, system-Node install =="
-  docker run --rm --name ultraterm-computer-use-test-linux \
+  "$engine" run --rm --name ultraterm-computer-use-test-linux \
     -e UTCU_TEST_BASE="$container_base" -v "$fixture:/rel:ro" ubuntu:24.04 bash -eu -c '
     apt-get update -qq >/dev/null
     apt-get install -y -qq --no-install-recommends curl tar ca-certificates >/dev/null
@@ -167,7 +170,7 @@ echo mine"
   '
   echo "== Linux container: corrupted archive refused =="
   corrupt_fixture
-  if out="$(docker run --rm --name ultraterm-computer-use-test-linux-corrupt \
+  if out="$("$engine" run --rm --name ultraterm-computer-use-test-linux-corrupt \
       -e UTCU_RELEASE_BASE="$container_base" -v "$fixture:/rel:ro" ubuntu:24.04 \
       bash -eu -c 'apt-get update -qq >/dev/null; apt-get install -y -qq --no-install-recommends curl tar ca-certificates >/dev/null; sh /rel/install.sh' 2>&1)"; then
     echo "corrupted archive was accepted in the Linux container" >&2; exit 1
@@ -180,16 +183,17 @@ fi
 if [[ "$run_pwsh" -eq 1 ]]; then
   # install.ps1 needs tar, which Windows ships; a minimal PowerShell image may not. Build a local
   # image with tar once so every phase below runs offline against the fixture.
-  if ! docker run --rm ${pwsh_platform_args[@]+"${pwsh_platform_args[@]}"} "$pwsh_image" sh -c 'command -v tar' >/dev/null 2>&1; then
+  if ! "$engine" run --rm ${pwsh_platform_args[@]+"${pwsh_platform_args[@]}"} "$pwsh_image" sh -c 'command -v tar' >/dev/null 2>&1; then
     echo "== pwsh container: adding tar to $pwsh_image =="
     tar_image="ultraterm-computer-use-test-pwsh-tar:local"
-    printf 'FROM %s\nRUN (command -v tdnf >/dev/null && tdnf install -y tar gzip >/dev/null) || (command -v apt-get >/dev/null && apt-get update -qq && apt-get install -y -qq tar gzip >/dev/null) || (command -v apk >/dev/null && apk add --no-cache tar gzip >/dev/null)\n' "$pwsh_image" |
-      docker build -q ${pwsh_platform_args[@]+"${pwsh_platform_args[@]}"} -t "$tar_image" - >/dev/null ||
+    mkdir -p "$work/pwsh-tar"
+    printf 'FROM %s\nRUN (command -v tdnf >/dev/null && tdnf install -y tar gzip >/dev/null) || (command -v apt-get >/dev/null && apt-get update -qq && apt-get install -y -qq tar gzip >/dev/null) || (command -v apk >/dev/null && apk add --no-cache tar gzip >/dev/null)\n' "$pwsh_image" >"$work/pwsh-tar/Dockerfile"
+    "$engine" build ${pwsh_platform_args[@]+"${pwsh_platform_args[@]}"} -t "$tar_image" "$work/pwsh-tar" >/dev/null ||
       { echo "test-install: could not add tar to $pwsh_image; set UTCU_TEST_PWSH_IMAGE to an image that has tar" >&2; exit 1; }
     pwsh_image="$tar_image"
   fi
   echo "== pwsh container: install (fetch Node), version, upgrade =="
-  docker run --rm --name ultraterm-computer-use-test-pwsh \
+  "$engine" run --rm --name ultraterm-computer-use-test-pwsh \
     ${pwsh_platform_args[@]+"${pwsh_platform_args[@]}"} \
     -e UTCU_RELEASE_BASE="$container_base" -v "$fixture:/rel:ro" "$pwsh_image" \
     pwsh -NoProfile -c '
@@ -203,12 +207,12 @@ if [[ "$run_pwsh" -eq 1 ]]; then
       Write-Host "pwsh install and upgrade OK"
     '
   echo "== pwsh container: helper unit tests =="
-  docker run --rm --name ultraterm-computer-use-test-pwsh-units \
+  "$engine" run --rm --name ultraterm-computer-use-test-pwsh-units \
     ${pwsh_platform_args[@]+"${pwsh_platform_args[@]}"} \
     -v "$repo_root/test:/t:ro" -v "$fixture:/rel:ro" "$pwsh_image" \
     pwsh -NoProfile -File /t/installer-units.ps1 /rel/install.ps1
   echo "== pwsh container: relative HOME/BIN overrides, same-version re-run, foreign shim =="
-  docker run --rm --name ultraterm-computer-use-test-pwsh-rel \
+  "$engine" run --rm --name ultraterm-computer-use-test-pwsh-rel \
     ${pwsh_platform_args[@]+"${pwsh_platform_args[@]}"} \
     -e UTCU_RELEASE_BASE="$container_base" -v "$fixture:/rel:ro" "$pwsh_image" \
     pwsh -NoProfile -c '
@@ -233,7 +237,7 @@ if [[ "$run_pwsh" -eq 1 ]]; then
     '
   echo "== pwsh container: corrupted archive refused =="
   corrupt_fixture
-  if out="$(docker run --rm --name ultraterm-computer-use-test-pwsh-corrupt \
+  if out="$("$engine" run --rm --name ultraterm-computer-use-test-pwsh-corrupt \
       ${pwsh_platform_args[@]+"${pwsh_platform_args[@]}"} \
       -e UTCU_RELEASE_BASE="$container_base" -v "$fixture:/rel:ro" "$pwsh_image" \
       pwsh -NoProfile -c '& /rel/install.ps1' 2>&1)"; then

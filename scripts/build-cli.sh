@@ -2,7 +2,7 @@
 # Build the Clack command line (clack/) for one platform.
 # Usage: build-cli.sh <darwin|linux|windows> <arm64|amd64|universal> <output-file>
 # The release repository slug is stamped from ULTRATERM_COMPUTER_USE_RELEASE_REPO or the origin remote.
-# Linux arm64 needs aarch64-linux-gnu-gcc, or Docker (scripts/linux-arm64-cc.sh); CC overrides either.
+# Linux arm64 needs aarch64-linux-gnu-gcc, or Linack/Docker (scripts/linux-arm64-cc.sh); CC overrides either.
 set -euo pipefail
 
 repo_root="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
@@ -45,7 +45,7 @@ case "$platform-$arch" in
   linux-arm64)
     if [[ -z "${CC:-}" ]] && ! command -v aarch64-linux-gnu-gcc >/dev/null 2>&1 && [[ "$(uname -m)" != aarch64 ]]; then
       export CC="$repo_root/scripts/linux-arm64-cc.sh"
-      # Docker VMs share the home folder but not macOS temp folders, so compile inside the home folder.
+      # Container VMs may share the home folder but not macOS temp folders, so compile inside the home folder.
       rm -rf "$stage"
       mkdir -p "$HOME/.cache"
       stage="$(mktemp -d "$HOME/.cache/utcu-cli.XXXXXX")"
