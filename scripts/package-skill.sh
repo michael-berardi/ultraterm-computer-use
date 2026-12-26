@@ -10,11 +10,6 @@ zip_path="${dist_dir}/${skill_name}-skill.zip"
 skill_path="${dist_dir}/${skill_name}.skill"
 manifest_path="${dist_dir}/package-manifest.json"
 
-if ! command -v node >/dev/null 2>&1; then
-  echo "node is required to validate the skill package" >&2
-  exit 1
-fi
-
 if ! command -v zip >/dev/null 2>&1; then
   echo "zip is required to package the skill" >&2
   exit 1
@@ -30,30 +25,19 @@ if [[ ! -f "${skill_dir}/SKILL.md" ]]; then
   exit 1
 fi
 
-node - "${skill_dir}/SKILL.md" <<'NODE'
-const fs = require("fs");
-
-const skillPath = process.argv[2];
-const content = fs.readFileSync(skillPath, "utf8");
-const errors = [];
-
-if (!content.startsWith("---\n")) {
-  errors.push("SKILL.md must start with YAML frontmatter");
-}
-if (!/^name:\s*ultraterm-computer-use\s*$/m.test(content)) {
-  errors.push("SKILL.md frontmatter must include name: ultraterm-computer-use");
-}
-if (!/^description:\s*\S/m.test(content)) {
-  errors.push("SKILL.md frontmatter must include a non-empty description");
-}
-
-if (errors.length > 0) {
-  for (const error of errors) {
-    console.error(error);
-  }
-  process.exit(1);
-}
-NODE
+python3 - "${skill_dir}/SKILL.md" <<'PY'
+import re, sys
+content = open(sys.argv[1], encoding="utf-8").read()
+errors = []
+if not content.startswith("---\n"):
+    errors.append("SKILL.md must start with YAML frontmatter")
+if not re.search(r"^name:\s*ultraterm-computer-use\s*$", content, re.M):
+    errors.append("SKILL.md frontmatter must include name: ultraterm-computer-use")
+if not re.search(r"^description:\s*\S", content, re.M):
+    errors.append("SKILL.md frontmatter must include a non-empty description")
+if errors:
+    sys.exit("\n".join(errors))
+PY
 
 rm -rf "${dist_dir}"
 mkdir -p "${dist_dir}"
@@ -64,36 +48,21 @@ mkdir -p "${dist_dir}"
 )
 cp "${zip_path}" "${skill_path}"
 
-node - "${zip_path}" "${skill_path}" "${manifest_path}" <<'NODE'
-const crypto = require("crypto");
-const fs = require("fs");
-
-const zipPath = process.argv[2];
-const skillPath = process.argv[3];
-const manifestPath = process.argv[4];
-const zip = fs.readFileSync(zipPath);
-const skill = fs.readFileSync(skillPath);
-
-const payload = {
-  name: "ultraterm-computer-use",
-  rootDirectory: "ultraterm-computer-use",
-  artifacts: {
-    zip: zipPath,
-    skill: skillPath
-  },
-  sha256: {
-    zip: crypto.createHash("sha256").update(zip).digest("hex"),
-    skill: crypto.createHash("sha256").update(skill).digest("hex")
-  },
-  generatedAtUtc: new Date().toISOString()
-};
-
-if (payload.sha256.zip !== payload.sha256.skill) {
-  throw new Error("ultraterm-computer-use-skill.zip and ultraterm-computer-use.skill must contain identical bytes");
+python3 - "${zip_path}" "${skill_path}" "${manifest_path}" <<'PY'
+import datetime, hashlib, json, sys
+zip_path, skill_path, manifest_path = sys.argv[1:]
+digest = lambda p: hashlib.sha256(open(p, "rb").read()).hexdigest()
+payload = {
+    "name": "ultraterm-computer-use",
+    "rootDirectory": "ultraterm-computer-use",
+    "artifacts": {"zip": zip_path, "skill": skill_path},
+    "sha256": {"zip": digest(zip_path), "skill": digest(skill_path)},
+    "generatedAtUtc": datetime.datetime.now(datetime.timezone.utc).isoformat(),
 }
-
-fs.writeFileSync(manifestPath, `${JSON.stringify(payload, null, 2)}\n`);
-NODE
+if payload["sha256"]["zip"] != payload["sha256"]["skill"]:
+    sys.exit("ultraterm-computer-use-skill.zip and ultraterm-computer-use.skill must contain identical bytes")
+open(manifest_path, "w").write(json.dumps(payload, indent=2) + "\n")
+PY
 
 if ! cmp -s "${zip_path}" "${skill_path}"; then
   echo "ultraterm-computer-use-skill.zip and ultraterm-computer-use.skill differ" >&2

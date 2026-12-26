@@ -24,7 +24,7 @@ pass() {
   echo "ok - $1"
 }
 
-fixture="${repo_root}/scripts/tests/fixtures/ultraterm-computer-use-mcp.mjs"
+fixture="${repo_root}/scripts/tests/fixtures/ultraterm-computer-use-mcp.py"
 fake_command="${work_dir}/UltraTerm Computer Use (Dev).app/Contents/MacOS/UltraTermComputerUse"
 mkdir -p "$(dirname "${fake_command}")"
 cp "${fixture}" "${fake_command}"
@@ -60,11 +60,11 @@ pass "installer accepts UltraTerm Computer Use tool-surface evolution without pi
 
 grep -q "${fake_command}" "${patch}" || fail "patch does not reference the installed command"
 grep -q "${fake_command}" "${hooks}" || fail "hook config does not reference the installed command"
-node -e 'const fs = require("node:fs");
-const data = JSON.parse(fs.readFileSync(process.argv[1], "utf8"));
-const command = data.hooks.Stop[0].hooks[0].command;
-if (!command.includes("turn-ended")) process.exit(1);
-if (!command.trimStart().startsWith(String.fromCharCode(34))) process.exit(1);' "${hooks}" || fail "hook config is not the expected quoted Stop command"
+python3 - "${hooks}" <<'PY' || fail "hook config is not the expected quoted Stop command"
+import json, sys
+command = json.load(open(sys.argv[1]))["hooks"]["Stop"][0]["hooks"][0]["command"]
+sys.exit(0 if "turn-ended" in command and command.lstrip().startswith('"') else 1)
+PY
 pass "hook config runs turn-ended with a quoted command path"
 
 [[ -f "${dsh_home}/skills/ultraterm-computer-use/SKILL.md" ]] || fail "skill was not copied into the DSH skill root"

@@ -54,7 +54,7 @@ case "${arch}" in
     ;;
 esac
 
-version="$(node -e "console.log(require('./plugins/ultraterm-computer-use/.codex-plugin/plugin.json').version)")"
+version="$(python3 -c 'import json; print(json.load(open("plugins/ultraterm-computer-use/.codex-plugin/plugin.json"))["version"])')"
 module_dir="${repo_root}/apps/UltraTermComputerUseLinux"
 output_dir="${out_dir}/${arch}"
 mkdir -p "${output_dir}"

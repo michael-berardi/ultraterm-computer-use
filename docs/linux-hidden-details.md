@@ -3,8 +3,7 @@
 By default, full details are read. After setting `ULTRATERM_COMPUTER_USE_LINUX_LIGHTWEIGHT_HIDDEN=1`, controls that AT-SPI explicitly marks as not `SHOWING` omit position, value, actions, toolkit and automation ID, and the line shows `[hidden details omitted]`.
 
 ```sh
-ULTRATERM_COMPUTER_USE_LINUX_LIGHTWEIGHT_HIDDEN=1 ultraterm-computer-use js \
-  'var app = await cua.getApp("gedit"); await app.getAXState();'
+ULTRATERM_COMPUTER_USE_LINUX_LIGHTWEIGHT_HIDDEN=1 ultraterm-computer-use snapshot gedit
 ```
 
 Node, index, path, role and name are still kept, and children are not skipped just because a parent is hidden. If reading the state fails or is unknown, full details are still read. Negative coordinates and positions outside the window are not used as evidence of hidden state. When a control is shown again, the next observation restores its details.

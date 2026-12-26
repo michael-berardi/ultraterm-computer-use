@@ -17,16 +17,16 @@ function Check($ok, $what) { if ($ok) { Write-Host "ok   $what" } else { Write-H
 $r = Get-ShimRef -Path '/h/Jos' -HomeDir '/h/u' -BinDir '/h/u/bin' -Sep '/'
 Check ($r -eq '/h/Jos') 'path outside home stays absolute'
 $h = 'C:/Users/Jos' + [char]0xE9
-$r = Get-ShimRef -Path "$h/app/release-1/node_modules/x" -HomeDir $h -BinDir "$h/bin" -Sep '/'
-Check ($r -eq '%~dp0..\app\release-1\node_modules\x') "home path becomes %~dp0-relative ($r)"
+$r = Get-ShimRef -Path "$h/app/release-1/bin/x" -HomeDir $h -BinDir "$h/bin" -Sep '/'
+Check ($r -eq '%~dp0..\app\release-1\bin\x') "home path becomes %~dp0-relative ($r)"
 Check ($r -cmatch '^[\x00-\x7F]*$') 'relative reference is pure ASCII for a non-ASCII profile'
 $r = Get-ShimRef -Path "$h/app/x" -HomeDir "$h/" -BinDir "$($h.ToUpper())/BIN/" -Sep '/'
 Check ($r -eq '%~dp0..\app\x') 'trailing separators and case are ignored'
 $r = Get-ShimRef -Path "$h/app/x" -HomeDir $h -BinDir 'D:/tools' -Sep '/'
 Check ($r -eq "$h/app/x") 'BIN_DIR override elsewhere keeps the absolute path'
 
-$t = Get-CmdShimText -NodeRef '%~dp0..\runtime\node.exe' -LauncherRef '%~dp0..\app\l'
-Check ($t -match "(?m)^rem UTCU_NPM_SHIM`r$") 'cmd shim carries the marker line'
+$t = Get-CmdShimText -CliRef '%~dp0..\app\l.exe'
+Check ($t -match "(?m)^rem UTCU_SHIM`r$") 'cmd shim carries the marker line'
 Check ($t.EndsWith("exit /b %ERRORLEVEL%`r`n")) 'cmd shim passes the exit code'
 
 # Marker handling: never touch a file the installer did not write.

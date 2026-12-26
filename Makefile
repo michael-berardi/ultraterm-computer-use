@@ -1,4 +1,4 @@
-.PHONY: build app test smoke stress check-docs check-repo ci release-package npm-build npm-publish
+.PHONY: build app test smoke stress check-docs check-repo ci release-package cli
 
 build:
 	swift build
@@ -8,7 +8,9 @@ app:
 
 test:
 	swift test
-	node --test test/*.test.mjs scripts/node-repl/*.test.mjs scripts/tests/*.test.mjs
+	cd clack && clack test .
+	python3 test/test_contracts.py -v
+	bash scripts/tests/install-dsh-mcp.test.sh
 
 smoke:
 	./scripts/run-tool-smoke-tests.sh
@@ -29,8 +31,5 @@ ci:
 release-package:
 	./scripts/release-package.sh
 
-npm-build:
-	node ./scripts/npm/build-packages.mjs
-
-npm-publish:
-	node ./scripts/npm/publish-packages.mjs
+cli:
+	./scripts/cli.sh version

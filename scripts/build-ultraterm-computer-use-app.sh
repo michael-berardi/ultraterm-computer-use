@@ -429,6 +429,22 @@ if [[ "$locked_use_requested" == 1 ]]; then
 fi
 
 plutil -lint "${contents_dir}/Info.plist" >/dev/null
+
+# The command line (client setup, settings) and the files it installs travel inside the signed bundle.
+case "${arch_mode}" in
+  x86_64) cli_arch=amd64 ;;
+  universal) cli_arch=universal ;;
+  *) cli_arch=arm64; [[ "${arch_mode}" == native && "$(uname -m)" == x86_64 ]] && cli_arch=amd64 ;;
+esac
+cli_path="${contents_dir}/Helpers/ultraterm-computer-use-cli"
+scripts/build-cli.sh darwin "${cli_arch}" "${cli_path}" >/dev/null
+share_dir="${resources_dir}/share"
+mkdir -p "${share_dir}/plugins" "${share_dir}/skills" "${share_dir}/.agents"
+ditto plugins/ultraterm-computer-use "${share_dir}/plugins/ultraterm-computer-use"
+ditto skills/ultraterm-computer-use "${share_dir}/skills/ultraterm-computer-use"
+ditto .agents/plugins "${share_dir}/.agents/plugins"
+# Nested code is signed before the bundle that seals it.
+codesign_app_bundle "${cli_path}"
 codesign_app_bundle "${app_root}"
 if [[ "$locked_use_requested" == 1 ]]; then
   scripts/verify-locked-use-bundle.sh "$app_root"

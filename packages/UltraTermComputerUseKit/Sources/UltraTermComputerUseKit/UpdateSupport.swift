@@ -2,8 +2,8 @@ import CommonCrypto
 import Darwin
 import Foundation
 
-/// Update contract v1 for the signed macOS app (docs/updates.md). Copies inside an npm package are
-/// updated by the npm launcher, so everything here is inactive unless this is a release app bundle.
+/// Update contract v1 for the signed macOS app (docs/updates.md). Copies left inside an old npm
+/// package stay inactive: everything here needs a release app bundle.
 public enum UpdateSupport {
     public static let tool = "ultraterm-computer-use"
     public static let checkInterval: TimeInterval = 24 * 60 * 60
@@ -31,7 +31,7 @@ public enum UpdateSupport {
     // MARK: Where this copy runs
 
     /// The GitHub owner/repo the release build stamps into Info.plist. Nil for development builds,
-    /// the placeholder, and app bundles inside an npm package.
+    /// the placeholder, and app bundles inside an old npm package.
     public static func releaseSlug(bundlePath: String, infoValue: Any?) -> String? {
         guard bundlePath.hasSuffix(".app"), !bundlePath.contains("/node_modules/"),
               let slug = infoValue as? String,
@@ -199,7 +199,7 @@ public enum UpdateSupport {
             break
         }
         guard let slug else {
-            errorOutput("\(tool) update: this copy is a development build or part of an npm package; update the signed app or use the npm launcher")
+            errorOutput("\(tool) update: this copy is a development build; install the signed app to update it")
             return 1
         }
         let result = check(slug: slug, current: current, stateURL: stateURL, fetch: fetch, now: now)
@@ -371,7 +371,7 @@ public enum UpdateSupport {
     }
 }
 
-/// The one small owner-only state file, shared with the npm launcher's copy of the same keys.
+/// The one small owner-only state file, owner-only and private to this app.
 public struct UpdateState: Codable, Equatable, Sendable {
     public var lastCheckAt: String?
     public var latestVersion: String?

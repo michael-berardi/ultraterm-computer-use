@@ -64,7 +64,7 @@ such call in the posted path fails that test.
 
 ## WPF observation validation
 
-The complete existing WPF/native MCP/CLI/Worker JS observation smoke passes on
+The complete existing WPF/native MCP/CLI/CLI observation smoke passes on
 the tested Windows desktop after correcting its PowerShell 5.1 and localization
 assumptions: preserve single-image arrays, match the fixture's stable name rather
 than the localized `edit` role, and encode JSON-RPC input explicitly as UTF-8.
@@ -73,7 +73,7 @@ showed one actual image while the scalar object's Count property was null.
 
 Coverage includes selective channels, stale-index rejection and AX recovery,
 real Unicode value updates, and image omission/recovery for 1x1, minimized and
-cloaked windows. The Worker JS path also passes. These results do not establish
+cloaked windows. The CLI path also passes. These results do not establish
 support for every Windows toolkit or renderer.
 
 ## Display scale and screenshot evidence

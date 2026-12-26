@@ -12,7 +12,7 @@ required_files=(
   "docs/ARCHITECTURE.md"
   "docs/RELIABILITY.md"
   "docs/SECURITY.md"
-  "package.json"
+  "clack/clack.toml"
   "plugins/ultraterm-computer-use/.codex-plugin/plugin.json"
   "plugins/ultraterm-computer-use/optional/mcp.json"
   "plugins/ultraterm-computer-use/skills/ultraterm-computer-use/SKILL.md"

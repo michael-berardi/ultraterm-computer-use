@@ -14,7 +14,7 @@ The common tools are `list_apps`, `get_app_state`, `click`, `perform_secondary_a
 
 ## Install
 
-Use the signed installer below on macOS. On Linux and Windows, the one-step installers download the release npm package, verify its SHA-256 and run a version check.
+Use the signed installer below on macOS. On Linux and Windows, the one-step installers download the release archive, verify its SHA-256 and run a version check.
 
 Linux:
 
@@ -30,24 +30,13 @@ irm https://github.com/michael-berardi/ultraterm-computer-use/releases/latest/do
 
 What the one-step installers do:
 
-- Linux: install the release npm package (with the bundled native Linux runtimes) under `~/.ultraterm-computer-use` and put `ultraterm-computer-use` in `~/.local/bin`. If Node 18 or newer is missing, the official Node 22 LTS is fetched into the tool's own folder, checksum verified. No sudo, no shell profile edits; the installer prints one line when the bin directory is not on PATH.
-- macOS: `install.sh` points at the signed `.pkg` route below and installs nothing, so the signed installer is never bypassed silently. To install the npm package under `~/.ultraterm-computer-use` instead, pass `--npm`: `curl -fsSL https://github.com/michael-berardi/ultraterm-computer-use/releases/latest/download/install.sh | sh -s -- --npm`
-- Windows: install under `%LOCALAPPDATA%\UltraTermComputerUse`, write an `ultraterm-computer-use.cmd` shim into its `bin` folder, and add that folder to the user Path only when it is absent. Node is handled the same way as on Linux.
+- Linux: install the release archive (command line and native runtime, no other runtime needed) under `~/.ultraterm-computer-use` and put `ultraterm-computer-use` in `~/.local/bin`. No sudo, no shell profile edits; the installer prints one line when the bin directory is not on PATH.
+- macOS: `install.sh` points at the signed `.pkg` route below and installs nothing, so the signed installer is never bypassed.
+- Windows: install under `%LOCALAPPDATA%\UltraTermComputerUse`, write an `ultraterm-computer-use.cmd` shim into its `bin` folder, and add that folder to the user Path only when it is absent.
 
 Update with `ultraterm-computer-use update` or by re-running the same one-liner. Remove by deleting the install folder, the shim and the update cache folder ([Updates](updates.md#files)); on Windows, also remove the `bin` folder from your user Path. Set `UTCU_VERSION` to pin a version, `UTCU_HOME` and `UTCU_BIN_DIR` to change locations.
 
 Real app control still needs a logged-in desktop session: Accessibility and Screen Recording on macOS, AT-SPI2 and D-Bus on Linux, UI Automation on Windows.
-
-### Manual: npm package (macOS, Linux, and Windows)
-
-Install the release package with npm:
-
-```bash
-npm install --global https://github.com/michael-berardi/ultraterm-computer-use/releases/download/v0.11.0/ultraterm-computer-use-0.11.0.tgz
-ultraterm-computer-use --version
-```
-
-The package includes native arm64 and x86-64 runtimes and selects the current platform at launch. Each release's `SHA256SUMS` covers the package.
 
 ### Signed macOS installer
 
@@ -114,6 +103,6 @@ swift test -j 4
 ./scripts/build-ultraterm-computer-use-windows.sh --configuration release --arch amd64
 ```
 
-For signed macOS releases, set `ULTRATERM_COMPUTER_USE_BUNDLE_ID` to the existing shipped bundle identifier and `ULTRATERM_COMPUTER_USE_TEAM_ID` to its Apple Developer team. Also configure `ULTRATERM_COMPUTER_USE_CODESIGN_IDENTITY`, `ULTRATERM_COMPUTER_USE_INSTALLER_IDENTITY`, and `ULTRATERM_COMPUTER_USE_NOTARYTOOL_PROFILE` before running `scripts/build-ultraterm-computer-use-release.sh`. It builds, notarizes and staples the `.pkg` and `.zip`, packs the npm tarball from that notarized app, and writes one `SHA256SUMS`. Release builds reject missing or example identity values. Ordinary app builds default to `com.example.ultraterm-computer-use`; debug builds append `.dev` to the configured identifier.
+For signed macOS releases, set `ULTRATERM_COMPUTER_USE_BUNDLE_ID` to the existing shipped bundle identifier and `ULTRATERM_COMPUTER_USE_TEAM_ID` to its Apple Developer team. Also configure `ULTRATERM_COMPUTER_USE_CODESIGN_IDENTITY`, `ULTRATERM_COMPUTER_USE_INSTALLER_IDENTITY`, and `ULTRATERM_COMPUTER_USE_NOTARYTOOL_PROFILE` before running `scripts/build-ultraterm-computer-use-release.sh`. It builds, notarizes and staples the `.pkg` and `.zip`, and writes one `SHA256SUMS`. Release builds reject missing or example identity values. Ordinary app builds default to `com.example.ultraterm-computer-use`; debug builds append `.dev` to the configured identifier.
 
 Swift 6.2 or newer is required for the macOS app. Go 1.22+ builds the Linux and Windows runtimes.

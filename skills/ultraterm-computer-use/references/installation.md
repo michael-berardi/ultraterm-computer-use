@@ -12,14 +12,20 @@ On macOS, verify the system version before attempting to run the CLI:
 sw_vers -productVersion
 ```
 
-On macOS versions earlier than 14.0, npm installation may succeed but the bundled binary cannot launch. `ultraterm-computer-use doctor` and changes to Accessibility or Screen Recording permissions cannot fix this binary incompatibility.
+On macOS versions earlier than 14.0, installation may succeed but the binary cannot launch. `ultraterm-computer-use doctor` and changes to Accessibility or Screen Recording permissions cannot fix this binary incompatibility.
 
 ## Install The CLI
 
-Use npm:
+On macOS, use the signed installer. On Linux, run:
 
 ```sh
-npm install -g ultraterm-computer-use
+curl -fsSL https://github.com/your-org/ultraterm-computer-use/releases/latest/download/install.sh | sh
+```
+
+On Windows (PowerShell):
+
+```powershell
+irm https://github.com/your-org/ultraterm-computer-use/releases/latest/download/install.ps1 | iex
 ```
 
 Verify:
@@ -30,10 +36,10 @@ ultraterm-computer-use doctor
 ultraterm-computer-use call list_apps
 ```
 
-If the package is already installed and the user asks to update it:
+If the tool is already installed and the user asks to update it:
 
 ```sh
-npm update -g ultraterm-computer-use
+ultraterm-computer-use update
 ```
 
 ## macOS Permissions
@@ -52,25 +58,14 @@ Windows and Linux do not use this macOS onboarding step, but they still need a l
 
 ## Install This Skill (the default route)
 
-The skill tells the agent to drive the CLI; it loads no tool schemas. Install it for Codex:
+The skill tells the agent to drive the CLI; it loads no tool schemas. It ships with every release: copy `skills/ultraterm-computer-use` from the release folder (or a checkout of the repository) into your agent's skills folder, for example:
 
 ```sh
-npx skills add your-org/ultraterm-computer-use -g -a codex --skill ultraterm-computer-use -y
-npx skills ls -g -a codex | grep 'ultraterm-computer-use'
+cp -R skills/ultraterm-computer-use ~/.codex/skills/
+cp -R skills/ultraterm-computer-use ~/.claude/skills/
 ```
 
-Install the skill for Claude Code:
-
-```sh
-npx skills add your-org/ultraterm-computer-use -g -a claude-code --skill ultraterm-computer-use -y
-```
-
-Update an existing global skill install:
-
-```sh
-npx skills update ultraterm-computer-use -g -y
-npx skills upgrade ultraterm-computer-use -g -y
-```
+For the Codex plugin, run `ultraterm-computer-use install-codex-plugin`.
 
 ## Verification
 
@@ -149,7 +144,7 @@ Options: `--profile <name>`, `--dsh-home <dir>`, `--command <path>`, `--no-hook`
 `--no-skill`, `--force-skill`. `--command` must be an absolute executable path.
 DSH can resolve a bare PATH command, but an absolute path remains stable when a
 GUI or background launch receives a different PATH. When the option is omitted,
-the installer resolves the current PATH shim and common app/npm locations to an
+the installer resolves the current PATH shim and common app install locations to an
 absolute path, then fails with guidance if it finds nothing. Explicit DSH
 installation treats MCP startup failure as a profile activation error rather
 than silently starting without the requested tools.

@@ -190,7 +190,7 @@ ultraterm-computer-use call --calls '[
 Virtual displays are disabled by default. The host must explicitly set
 `virtualDisplay.enabled=true` with `ultraterm-computer-use config`, or
 `ULTRATERM_COMPUTER_USE_VIRTUAL_DISPLAY_ENABLED=true`, before using the examples above.
-While disabled, MCP omits `window_placement`, JS guidance omits `windowPlacement`,
+While disabled, MCP omits `window_placement`, the tool guidance omits it,
 and stale `agent_display` calls fail before creating a display. The agent must not
 enable this setting on the user's behalf without their request: it adds a system
 monitor and can change the user's display arrangement. Existing `restore` and
@@ -268,7 +268,7 @@ target visible. The runtime does not synthesize Alt to force activation.
 
 The Linux runtime uses AT-SPI2 through the desktop session bus. It must run in a logged-in graphical session with usable accessibility services. Wayland screenshot and coordinate input support is compositor-dependent and best-effort. Coordinate clicks, drags and keys for a window that is not active are refused unless `ULTRATERM_COMPUTER_USE_ALLOW_GLOBAL_POINTER_FALLBACKS=1`. A click on a field with no click action focuses it through accessibility.
 
-## Optional: MCP server and JavaScript mode
+## Optional: MCP server
 
 The CLI above covers every tool, so use it by default. The MCP server is kept for hosts that can only use MCP tools:
 
@@ -282,27 +282,19 @@ The CLI above covers every tool, so use it by default. The MCP server is kept fo
 
 It serves the same tools as the CLI over stdio, with the state held for the session. `ultraterm-computer-use help mcp` has the details; the Codex plugin ships it as an opt-in file (see the README).
 
-The npm launcher also has a code-first JavaScript mode (`ultraterm-computer-use js`, `repl`, `capabilities`) that binds an app once and composes actions in one session:
+To run several actions in one session, pass a JSON array to `batch` (see `ultraterm-computer-use help batch`):
 
-```js
-var app = await cua.getApp("TextEdit");
-await app.typeText("Hello");
-await app.getAXState();
+```sh
+ultraterm-computer-use batch --calls '[{"tool":"get_app_state","args":{"app":"TextEdit"}},{"tool":"type_text","args":{"app":"TextEdit","text":"Hello"}}]'
 ```
 
 ### Selective observation (opt-in)
 
 The native `get_app_state` tool on macOS, Windows and Linux accepts `include_ax` and
 `include_screenshot`. Both default to `true`; at least one must remain true.
-The REPL forwards the corresponding optional `includeAX` / `includeScreenshot`
-booleans:
-
-```js
-var editor = await cua.getApp("gedit", { initialState: false });
-await editor.getScreenshot({ includeAX: false }); // no AX, focus or selection walk
-await editor.click([100, 100]);                   // window-relative coordinates
-await editor.getAXState({ includeScreenshot: false }); // no capture or PNG encoding
-// Use newly observed element indexes only after inspecting the AX result.
+```sh
+ultraterm-computer-use call get_app_state --args '{"app":"gedit","include_ax":false}'          # screenshot only
+ultraterm-computer-use call get_app_state --args '{"app":"gedit","include_screenshot":false}'  # text only
 ```
 
 Screenshot-only observation invalidates prior element indexes and cached query
@@ -312,41 +304,11 @@ actions require a fresh AX observation. Existing calls without these options kee
 their full native observation behavior. These flags are implemented on all three native platforms; action read-back is unchanged.
 
 These options select collection, not image deduplication. An unchanged screenshot
-is still returned when requested. macOS/Linux JS actions already disable automatic
-read-back, and getAXState does not emit images; includeScreenshot:false additionally skips
-native capture on all three platforms. See `docs/selective-observation.md` for real GTK
-and Worker JS validation.
+is still returned when requested. See `docs/selective-observation.md`.
 
-The code-first surface also forwards macOS background-operation options:
+The same tools accept the macOS background-operation arguments `window_placement` (`agent_display`, `restore`) and `key_method` (`sky_key`).
 
-```js
-var chrome = await cua.getApp("Google Chrome");
-await chrome.getAXState({ windowPlacement: "agent_display" });
-await chrome.typeText("hello", { keyMethod: "sky_key" });
-await chrome.pressKey("cmd+a", { keyMethod: "sky_key" });
-await chrome.getAXState({ windowPlacement: "restore" });
-```
-
-Bindings persist across `js` calls until `js_reset`. Run
-`ultraterm-computer-use help js` for the full API.
-
-The npm CLI can use the same code-first runtime without an MCP host:
-
-```sh
-ultraterm-computer-use capabilities
-ultraterm-computer-use js 'var apps = await cua.listApps({ emit: false }); nodeRepl.write(apps)'
-printf '%s' 'nodeRepl.write(6 * 7)' | ultraterm-computer-use js -
-ultraterm-computer-use js --file ./automation.mjs
-ultraterm-computer-use repl
-```
-
-`ultraterm-computer-use js` owns one short-lived Worker/native MCP session. `ultraterm-computer-use repl` keeps the
-session and top-level bindings for the current terminal until `.exit`, Ctrl-D,
-or termination; `.editor` / `.end` accepts multiline input and `.reset`
-discards JavaScript bindings. Use `nodeRepl.write(value)` for explicit output.
-The native `ultraterm-computer-use mcp` surface exposes the same tools as `call` (`query` and `select_text` on macOS only). Run
-`ultraterm-computer-use capabilities --json` to inspect component availability instead of
-inferring support from a command being present in help.
+The native `ultraterm-computer-use mcp` surface exposes the same tools as `call` (`query` and `select_text` on macOS only). Run `ultraterm-computer-use capabilities --json` to check that the command line and native runtime are present.
 
 ## Safety
 

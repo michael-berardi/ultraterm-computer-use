@@ -11,10 +11,6 @@ while IFS= read -r file; do
   bash -n "$file"
 done < <(find "${repo_root}/scripts" -type f -name '*.sh' | sort)
 
-while IFS= read -r file; do
-  node --check "$file"
-done < <(find "${repo_root}/scripts" -type f -name '*.mjs' | sort)
-
 (
   cd "${repo_root}/apps/UltraTermComputerUseLinux"
   python3 -m unittest -v runtime_test.py
@@ -31,7 +27,13 @@ if command -v go >/dev/null 2>&1; then
   )
 fi
 
-node --test "${repo_root}"/test/*.test.mjs "${repo_root}"/scripts/node-repl/*.test.mjs "${repo_root}"/scripts/tests/*.test.mjs
+(
+  cd "${repo_root}/clack"
+  clack verify --strict .
+  clack test .
+)
+python3 "${repo_root}/test/test_contracts.py" -v
+bash "${repo_root}/scripts/tests/install-dsh-mcp.test.sh"
 
 if command -v swift >/dev/null 2>&1 && [[ "$(uname -s)" == Darwin ]]; then
   (cd "${repo_root}" && swift build && swift test)

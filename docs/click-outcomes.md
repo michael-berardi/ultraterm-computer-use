@@ -9,12 +9,12 @@ An action that is explicitly refused can still continue with the existing fallba
 ## Reproduction and regression
 
 ```sh
-node scripts/tests/macos-click-outcome-smoke.mjs <signed-baseline-executable> --expect-repeat
-node scripts/tests/macos-click-outcome-smoke.mjs <signed-patched-executable>
+python3 scripts/tests/macos_click_outcome_smoke.py <signed-baseline-executable> --expect-repeat
+python3 scripts/tests/macos_click_outcome_smoke.py <signed-patched-executable>
 ```
 
 The script only operates on a separate AppKit fixture. The slow button pauses for 2 seconds on each execution, and a separate state file records the number of actions. A fast button verifies a normal single click and an intentional double click. It uses the real native MCP and the default app_post path, does not enable the global pointer, and does not change system permissions.
 
-Sequence unit tests also cover first-attempt refusal, first-attempt timeout, refusal or timeout after partial success, and AXOpen. Regular geometry, descendant control selection and file panel regressions continue to use `macos-hit-test-smoke.mjs` (including `--descendant-guards`) and `macos-sheet-smoke.mjs`.
+Sequence unit tests also cover first-attempt refusal, first-attempt timeout, refusal or timeout after partial success, and AXOpen. Regular geometry, descendant control selection and file panel regressions continue to use `macos_hit_test_smoke.py` (including `--descendant-guards`) and `macos_sheet_smoke.py`.
 
 This does not guarantee that any third-party provider reports action results accurately. It also does not change the input policy on Windows or Linux.

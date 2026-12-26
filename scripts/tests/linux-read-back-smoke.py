@@ -376,7 +376,7 @@ def check_observation(client, native, name, state_file, stderr):
     wait_for(lambda: json.loads(state_file.read_text())["text"] == "selective-中文🙂", "AX index recovery")
     print("Native MCP: valid PNG, omitted channels, stale name/PID indexes refused, coordinate action and AX recovery passed.")
 
-    subprocess.run(["node", str(Path(__file__).with_name("linux-observation-js-smoke.mjs")),
+    subprocess.run([sys.executable, str(Path(__file__).with_name("linux_observation_mcp_smoke.py")),
                     native, name, str(state_file)], check=True, timeout=30)
 
 

@@ -53,8 +53,7 @@ To turn checks off:
 
 | Installed with | `update` | `--auto on` | `--rollback` |
 | --- | --- | --- | --- |
-| `install.sh` or `install.ps1` | Downloads that release's installer, checks it against the release `SHA256SUMS`, and runs it pinned to the new version. The installer checks the npm tarball against `SHA256SUMS` before it changes anything. | yes | `install.sh` installs |
-| `npm install --global <tgz>` | Downloads the release tarball, checks it against `SHA256SUMS`, and runs `npm install --global` on that file. | yes | no |
+| `install.sh` or `install.ps1` | Downloads that release's installer, checks it against the release `SHA256SUMS`, and runs it pinned to the new version. The installer checks the release archive against `SHA256SUMS` before it changes anything. | yes | `install.sh` installs |
 | Signed macOS installer | Downloads that release's `install-ultraterm-computer-use.sh`, checks it against `SHA256SUMS`, and runs it. It verifies the package checksum, Developer ID team, notarization and designated requirement, then asks for an administrator password. | no: the install needs an administrator password | no |
 | Source checkout | Nothing; use `git pull`. | no | no |
 
@@ -84,5 +83,5 @@ release it replaced as the one rollback copy; the new version removes it after i
 7 days after the update. To uninstall, also delete the folder above (the macOS
 `ultraterm-computer-use uninstall` does this).
 
-For tests, `ULTRATERM_COMPUTER_USE_UPDATE_API` points the npm launcher's check at another URL and
+For tests, `ULTRATERM_COMPUTER_USE_UPDATE_API` points the update check at another URL and
 `UTCU_RELEASE_BASE` points downloads at another release folder.

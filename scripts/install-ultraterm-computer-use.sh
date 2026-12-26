@@ -158,6 +158,9 @@ case "${1:-}" in
     codesign -dr - "$app_bundle" 2>&1 || true
     "$app" doctor --json
     ;;
+  config|capabilities|batch|install-claude-mcp|install-gemini-mcp|install-codex-mcp|install-opencode-mcp|install-dsh-mcp|install-codex-plugin)
+    exec "$app_bundle/Contents/Helpers/ultraterm-computer-use-cli" "$@"
+    ;;
   *)
     exec "$app" "$@"
     ;;

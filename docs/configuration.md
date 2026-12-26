@@ -58,7 +58,7 @@ ultraterm-computer-use config path
 ## Virtual displays (macOS, opt-in)
 
 `virtualDisplay.enabled` defaults to `false`. While disabled, `get_app_state` omits
-`window_placement` from its MCP schema, JS guidance omits `windowPlacement`, and
+`window_placement` from its MCP schema, the tool guidance omits it, and
 covered-window hints do not recommend parking windows. Stale explicit
 `agent_display` calls fail before app lookup or virtual display creation.
 

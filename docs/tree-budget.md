@@ -1,6 +1,6 @@
 # Control tree budget
 
-`get_app_state`, the CLI `snapshot`, and JS `app.getAXState()` share the snapshot traversal on each platform. The defaults are still 1200 nodes and 64 levels, and no new configuration is needed.
+`get_app_state` and the CLI `snapshot` share the snapshot traversal on each platform. The defaults are still 1200 nodes and 64 levels, and no new configuration is needed.
 
 A large list should not make window actions such as "Cancel" or "Open" disappear. Controls are now selected from a bounded set of candidates first, then output in the original tree order. Visible action controls and ordinary interface regions take priority over list content, and content that is clearly off-screen is handled last. Ancestor paths, element bindings and sequential numbering are all kept. After a refresh, use the numbers from the new snapshot.
 
@@ -20,7 +20,7 @@ The candidate limit bounds how many items are checked in this pass. It is not a 
 
 ## Real-app regression tests
 
-- macOS: `node scripts/tests/macos-tree-budget-smoke.mjs <signed-executable>`, with a 2000-file NSOpenPanel. Under 1200 / 40 node budgets, it checks the buttons and actually clicks Cancel. It uses the current normal authorization.
+- macOS: `python3 scripts/tests/macos_tree_budget_smoke.py <signed-executable>`, with a 2000-file NSOpenPanel. Under 1200 / 40 node budgets, it checks the buttons and actually clicks Cancel. It uses the current normal authorization.
 - Linux: run `python3 scripts/tests/linux-tree-budget-smoke.py --native <native-executable>` in a private Xvfb / D-Bus session. It checks a real GTK list of 2000 rows, the bottom button and the last row after scrolling. For dependencies and environment, see [Linux action read-back](linux-action-read-back.md).
 - Windows: `scripts/tests/windows-tree-budget-smoke.ps1 -NativePath <native-executable>`, with a real WPF/UIA list of 2000 rows and buttons.
 

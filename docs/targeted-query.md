@@ -2,37 +2,19 @@
 
 Find controls by text or role without a screenshot or a full AX tree. The app must already be running. Query does not launch, activate or raise it.
 
-Use a persistent MCP session or `ultraterm-computer-use repl`:
-
-```js
-var safari = await cua.getApp("Safari", { initialState: false });
-var result = await safari.query({ text: "Compose", role: "button", exact: true });
-nodeRepl.write(result);
-```
-
-After checking the result, act on its index in the same session:
-
-```js
-if (!result.truncated && result.matches.length === 1) {
-  await safari.click(result.matches[0].index);
-}
-```
-
-`getApp()` still reads initial state by default. Set `initialState: false` to skip it.
-
-For inspection from the CLI:
+Query and act in one session, with an MCP connection or `batch`:
 
 ```sh
 ultraterm-computer-use call query --args '{"app":"Safari","text":"Compose","role":"button","exact":true}'
 ```
 
-Separate CLI calls cannot share indexes. Handles expire after 120 seconds, with at most 5000 retained in one native session. Query again after reset or session end. Actions revalidate the app process, window, control and current geometry; failed validation never falls back to cached coordinates.
+After checking the result, act on its `index` in the same session, and only when the search was complete and matched once. Separate CLI calls cannot share indexes. Handles expire after 120 seconds, with at most 5000 retained in one native session. Query again after reset or session end. Actions revalidate the app process, window, control and current geometry; failed validation never falls back to cached coordinates.
 
 ## Options and results
 
 Provide at least one of `text` and `role`. When both are present, both must match. Text matches title, description or value without case sensitivity. Roles accept either `button` or `AXButton`.
 
-| JS option | Native option | Default | Meaning |
+| Option | Batch / MCP argument | Default | Meaning |
 | --- | --- | --- | --- |
 | `text` | `text` | None | Control text, at most 1000 UTF-16 code units |
 | `role` | `role` | None | AX role, at most 1000 UTF-16 code units |

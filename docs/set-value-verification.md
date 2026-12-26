@@ -1,10 +1,9 @@
 # Write verification
 
-`app.setValue(index, value)`, the CLI, and the MCP `set_value` read back the actual value after writing on macOS, Windows and Linux. If the control ignores the write or changes the content to a different value, an error is returned.
+The `set_value` tool, from the CLI or MCP, read back the actual value after writing on macOS, Windows and Linux. If the control ignores the write or changes the content to a different value, an error is returned.
 
-```js
-await app.setValue(index, " 0015 "); // keep spaces and leading zeros
-await app.setValue(index, "");       // clear
+```sh
+ultraterm-computer-use call set_value --args '{"app":"TextEdit","element_index":"3","value":" 0015 "}'   # keeps spaces and leading zeros
 ```
 
 | Type returned by the control | Comparison |
@@ -25,7 +24,7 @@ On Windows, Toggle, Select, Expand and Collapse in `perform_secondary_action`, a
 
 ## Regression tests
 
-- macOS: `node scripts/tests/macos-set-value-smoke.mjs <signed-native-executable>`, using real AppKit text controls. It covers normal, ignored, rewritten, delayed, cleared, whitespace and Unicode writes, and checks full read-back both off and on, plus JS error propagation.
+- macOS: `python3 scripts/tests/macos_set_value_smoke.py <signed-native-executable>`, using real AppKit text controls. It covers normal, ignored, rewritten, delayed, cleared, whitespace and Unicode writes, and checks full read-back both off and on.
 - Linux: run `python3 scripts/tests/linux-set-value-smoke.py --native <native-executable>` in a private Xvfb / D-Bus session, with real GTK / AT-SPI. It covers normal, ignored, length-limited, delayed and read-only cases. It does not represent all Wayland or toolkit behavior.
 - Windows: `scripts/tests/windows-set-value-smoke.ps1 -NativePath <native-executable>`, using a real WPF custom ValuePattern. Normal and ignored writes on real WPF state-type providers, independent call counts and state checks are run by the Windows Go test `TestRealPatternActionsVerifyStateWithoutResending`. The decision logic for state-type actions is in `scripts/tests/windows-pattern-readback.test.ps1` (pattern stand-ins; runs under any pwsh).
 

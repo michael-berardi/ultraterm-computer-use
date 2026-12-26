@@ -176,9 +176,9 @@ try {
  Assert ($gone.isError -and (Text $gone) -match "no longer available" -and [InputProbe]::Cursor() -eq $cursor) "Removed element used stale coordinates"
  Write-Output "Moved/removed element refusal and fresh AX recovery passed."
  Command "focus"
- & node (Join-Path $PSScriptRoot "windows-input-js-smoke.mjs") $NativePath ([string]$fixture.Id) $stateFile
- Assert ($LASTEXITCODE -eq 0) "Worker JS physical keyboard smoke failed"
- Write-Output "Windows actual WPF/Win32/native MCP/Worker JS input smoke passed."
+ & python (Join-Path $PSScriptRoot "windows_input_mcp_smoke.py") $NativePath ([string]$fixture.Id) $stateFile
+ Assert ($LASTEXITCODE -eq 0) "MCP physical keyboard smoke failed"
+ Write-Output "Windows actual WPF/Win32/native MCP input smoke passed."
 }finally{
  Stop-Native
  if($null -ne $fixture -and -not $fixture.HasExited){$fixture.Kill();$fixture.WaitForExit()}

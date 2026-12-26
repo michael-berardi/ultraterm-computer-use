@@ -1,5 +1,25 @@
 # Changelog
 
+## 0.12.0
+
+**No Node.js or npm anywhere.** The command line, client installers, settings, update check and release packaging are now Clack or shell; the Swift (macOS) and Go (Linux, Windows) runtimes are unchanged.
+
+**Breaking**
+
+- The npm package is gone. Linux and Windows releases are archives (`ultraterm-computer-use-<version>-<os>-<arch>.tar.gz` or `.zip`) installed by `install.sh` / `install.ps1`; macOS uses the signed package.
+- `js`, `repl` and the JavaScript MCP adapter are removed. Run a JSON array of calls in one session with `call --calls` / `--calls-file` (alias `batch`).
+- `install.sh --npm` is removed.
+- An npm global install cannot update itself to this version: `npm uninstall -g ultraterm-computer-use`, then run the installer. `install.sh` / `install.ps1` installs update as before; their downloaded Node is removed.
+
+**Changed**
+
+- Linux and Windows installs need no runtime. `update`, `--auto`, `--skip` and `--rollback` work as before; downloads use the system `curl`.
+- The rollback copy is removed 7 days after an update.
+- The signed macOS app carries the command line (`Contents/Helpers/ultraterm-computer-use-cli`), so `config` and the `install-*` commands now work there.
+- Client installers keep the key order of your JSON config files.
+- `capabilities --json` is schema 2 (`runtime.cli`, `runtime.native`).
+- Live smoke scripts are Python (`scripts/tests/*_smoke.py`).
+
 ## 0.11.0
 
 - **Update notice.** In a terminal, the CLI mentions a newer stable release on stderr after a command, at most once a day per version. The check is one anonymous GET of the public latest-release record, at most daily, in a detached background process, so no command waits for it. There is no check outside a terminal, in CI, under agent hosts, with `--json` or after `mcp`, and none with `ULTRATERM_COMPUTER_USE_NO_UPDATE_CHECK=1` or `config set updates.check false`.
@@ -38,7 +58,7 @@ Fixes 0.10.0, where separate one-shot `call` invocations did not share state in 
 
 - **Cause.** The source compared the running app bundle's identifier with a built-in placeholder. A released app is stamped with the publisher's own identifier at build time, so the installed app was never recognised: the CLI judged "no app available" and ran every command in its own process instead of through the app agent that holds the shared state. The Locked Use signing-identity check had the same comparison.
 - **Fix.** The canonical identifier now comes from the running bundle's own Info.plist (an UltraTerm Computer Use bundle, release or `.dev`); the placeholder remains the default for source and test runs.
-- **Tests.** Contract tests that every automation invocation (flag syntax, `call`, `--calls`, `query`, `doctor`) takes the proxy decision, that the release identifier follows the bundle, and that two CLI requests through one agent service share a `state_id`. `scripts/tests/macos-cli-path-smoke.mjs` now also asserts cross-invocation state on the observation fixture when `ULTRATERM_COMPUTER_USE_LIVE_SMOKE=1`.
+- **Tests.** Contract tests that every automation invocation (flag syntax, `call`, `--calls`, `query`, `doctor`) takes the proxy decision, that the release identifier follows the bundle, and that two CLI requests through one agent service share a `state_id`. `scripts/tests/macos_cli_path_smoke.py` now also asserts cross-invocation state on the observation fixture when `ULTRATERM_COMPUTER_USE_LIVE_SMOKE=1`.
 
 ## 0.10.0
 

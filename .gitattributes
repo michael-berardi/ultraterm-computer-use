@@ -1,1 +1,1 @@
-# Reference bundle ZIPs are distributed as GitHub Release assets, outside Git LFS.
+*.cl linguist-language=C

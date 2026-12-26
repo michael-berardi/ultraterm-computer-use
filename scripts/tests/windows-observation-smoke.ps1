@@ -131,8 +131,8 @@ try {
     }
     $cli = & $NativePath snapshot --include-screenshot false ([string]$fixture.Id)
     Assert ($LASTEXITCODE -eq 0 -and ($cli -join "`n") -match "include_screenshot=false") "CLI flag not forwarded"
-    & node (Join-Path $PSScriptRoot "windows-observation-js-smoke.mjs") $NativePath ([string]$fixture.Id) $stateFile
-    Assert ($LASTEXITCODE -eq 0) "Worker JS desktop smoke failed"
+    & python (Join-Path $PSScriptRoot "windows_observation_mcp_smoke.py") $NativePath ([string]$fixture.Id) $stateFile
+    Assert ($LASTEXITCODE -eq 0) "MCP desktop smoke failed"
     $beforeClose = Call-Tool "get_app_state" @{ include_screenshot = $false }
     $matches = [regex]::Matches((Text $beforeClose), '(?m)^\s*(\d+)\s+button Close fixture(?:\s|$)')
     Assert ($matches.Count -eq 1) (Text $beforeClose)

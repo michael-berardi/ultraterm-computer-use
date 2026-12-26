@@ -11,11 +11,11 @@ When AX returns a frame that is NaN, infinite, has a negative size, or overflows
 On a Mac with Accessibility and Screen Recording authorized, run the signed executable inside the app:
 
 ```sh
-node scripts/tests/macos-snapshot-geometry-smoke.mjs \
+python3 scripts/tests/macos_snapshot_geometry_smoke.py \
   'dist/UltraTerm Computer Use.app/Contents/MacOS/UltraTermComputerUse'
 
 # Use the old version as a negative control: a normal window must pass, and the off-screen cropping and invalid AX crash must reproduce.
-node scripts/tests/macos-snapshot-geometry-smoke.mjs \
+python3 scripts/tests/macos_snapshot_geometry_smoke.py \
   '<old-app>/Contents/MacOS/UltraTermComputerUse' --expect-regression
 
 swift test
@@ -32,6 +32,6 @@ Measured on 2026-11-07 with the signed native MCP on this machine:
 | Identified control returns NaN position | MCP exits with SIGTRAP | Read succeeds; query omits bounds; later reads and clicks work normally |
 | Identified control returns NaN size | MCP exits with SIGTRAP | Same as above |
 
-Full Swift run: 442 items, 9 skipped, 0 failed. The existing `macos-hit-test-smoke.mjs --descendant-guards --allow-desktop-activity` also passes. It covers Retina / scaled-down image, AX-only index clicks, blank areas and window root index protection. That option does not verify desktop foreground or physical pointer stability.
+Full Swift run: 442 items, 9 skipped, 0 failed. The existing `macos_hit_test_smoke.py --descendant-guards --allow-desktop-activity` also passes. It covers Retina / scaled-down image, AX-only index clicks, blank areas and window root index protection. That option does not verify desktop foreground or physical pointer stability.
 
 This reproduction used a separate test window and did not modify Contacts data. Cross-display path selection, missing display information, screenshot failures and abnormal geometry have separate unit tests. This does not claim coverage of all mixed-DPI setups, other Spaces, or Locked Use states. Whole-window capture is slower than the hardware path, so it is used only when needed.

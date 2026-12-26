@@ -1,9 +1,9 @@
 #!/usr/bin/env bash
 # Final release step: make ONE complete release folder, dist/release/ultraterm-computer-use/<version>/, holding
-# the signed .pkg and .zip (from build-ultraterm-computer-use-release.sh), the npm .tgz (from release-package.sh),
+# the signed .pkg and .zip (from build-ultraterm-computer-use-release.sh), the Linux and Windows archives (from release-package.sh),
 # both stamped installers, ONE combined SHA256SUMS and release-manifest.json. Safe to run in either order and more
-# than once: it only copies the .tgz in, stamps the installers, and rewrites SHA256SUMS and the manifest.
-# Usage: finalize-release.sh <version> [--require-all]   (--require-all fails unless pkg, zip and tgz are present)
+# than once: it only copies the archives in, stamps the installers, and rewrites SHA256SUMS and the manifest.
+# Usage: finalize-release.sh <version> [--require-all]   (--require-all fails unless pkg, zip and every archive are present)
 set -euo pipefail
 
 repo_root="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
@@ -13,11 +13,10 @@ require_all=0
 [[ "$version" =~ ^[0-9]+\.[0-9]+\.[0-9]+([.-][0-9A-Za-z.-]+)?$ ]] || { echo "finalize-release: bad version $version" >&2; exit 1; }
 
 folder="$repo_root/dist/release/ultraterm-computer-use/$version"
-tgz_name="ultraterm-computer-use-$version.tgz"
 mkdir -p "$folder"
-if [[ -f "$repo_root/dist/release/npm/$tgz_name" ]]; then
-  cp "$repo_root/dist/release/npm/$tgz_name" "$folder/$tgz_name"
-fi
+for archive in "$repo_root/dist/release/archives/ultraterm-computer-use-$version-"*; do
+  [[ -f "$archive" ]] && cp "$archive" "$folder/"
+done
 
 "$repo_root/scripts/stamp-installers.sh" "$folder"
 
@@ -27,8 +26,8 @@ import hashlib, json, pathlib, subprocess, sys
 folder = pathlib.Path(sys.argv[1])
 version = sys.argv[2]
 require_all = sys.argv[3] == "1"
-tgz = f"ultraterm-computer-use-{version}.tgz"
-primary = ["UltraTerm-Computer-Use.pkg", "UltraTerm-Computer-Use.zip", tgz, "install.sh", "install.ps1", "install-ultraterm-computer-use.sh"]
+archives = [f"ultraterm-computer-use-{version}-{p}" for p in ("linux-amd64.tar.gz", "linux-arm64.tar.gz", "windows-amd64.zip", "windows-arm64.zip")]
+primary = ["UltraTerm-Computer-Use.pkg", "UltraTerm-Computer-Use.zip", *archives, "install.sh", "install.ps1", "install-ultraterm-computer-use.sh"]
 missing = [n for n in primary if not (folder / n).is_file()]
 if missing:
     print("finalize-release: missing " + ", ".join(missing), file=sys.stderr)

@@ -33,7 +33,7 @@ powershell.exe -NoProfile -File scripts/tests/windows-input.test.ps1 -RuntimePat
 pwsh -File scripts/tests/windows-input-smoke.ps1 -NativePath "$env:TEMP/utcu-input.exe"
 ```
 
-The desktop tests need a signed-in Windows session, Windows PowerShell, pwsh and Node.js. They only operate on their own temporary windows. They verify the default window-message scroll fallback, four-direction wheel, screenshot-coordinate click, drag, key combinations, input release, move / occlusion refusal, capture at the right side of the screen, and Worker JS. The fixture customizes WM_MOUSEWHEEL / WM_MOUSEHWHEEL handling and updates the real ScrollViewer offset. The result is confirmed by a separate state file. It does not mean that all GUI toolkits respond to window messages.
+The desktop tests need a signed-in Windows session, Windows PowerShell, pwsh. They only operate on their own temporary windows. They verify the default window-message scroll fallback, four-direction wheel, screenshot-coordinate click, drag, key combinations, input release, move / occlusion refusal, capture at the right side of the screen, and CLI. The fixture customizes WM_MOUSEWHEEL / WM_MOUSEHWHEEL handling and updates the real ScrollViewer offset. The result is confirmed by a separate state file. It does not mean that all GUI toolkits respond to window messages.
 
 The script records the actual window DPI and compares the screenshot size with an independent physical window rectangle. A pass at normal DPI does not replace testing at 125% / 150% or on multiple monitors. The existing normal, 1×1, minimized and cloaked screenshot checks are also run.
 
