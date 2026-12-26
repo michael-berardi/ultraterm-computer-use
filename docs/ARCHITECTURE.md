@@ -1,6 +1,6 @@
 # Architecture Overview
 
-This repository has been reduced from a template to a local UltraTerm Computer Use project. The main line is the macOS automation MCP server written in Swift. It is joined by experimental Windows and Linux runtimes. These are standalone Go binaries that expose the same set of 9 native Computer Use tools. The command line (client setup, settings, updates) is written in Clack under `clack/`; it passes every other command to the native runtime.
+The macOS app and CLI run as a native Clack binary under `clack/` (`clack/src/` plus an Objective-C/C Accessibility, SkyLight, and ScreenCaptureKit platform layer under `clack/platform/macos/`). It is joined by standalone Go runtimes for Windows and Linux that expose the Computer Use tools, while the Clack command line handles client setup, settings, and updates on every platform. Legacy Swift sources under `apps/UltraTermComputerUse` and `packages/UltraTermComputerUseKit` remain alongside the test fixture and smoke suites.
 
 ## Current Directory Layout
 
