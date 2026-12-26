@@ -332,6 +332,16 @@ pub fn command(args: &[String]) -> Result<String, String> {
     Err("Usage: ultraterm-computer-use config [list [--json] | path | get KEY | set KEY VALUE | reset KEY]".to_string())
 }
 
+
+pub fn effective_string(key: &str) -> Option<String> {
+    let report = inspect().ok()?;
+    value_of(&report, key).as_str().map(|s| s.to_string())
+}
+
+pub fn effective_i64(key: &str) -> Option<i64> {
+    let report = inspect().ok()?;
+    value_of(&report, key).as_i64()
+}
 #[test]
 fn parses_settings() {
     assert_eq!(parse_setting("image.format", "jpeg").unwrap(), json!("jpg"));

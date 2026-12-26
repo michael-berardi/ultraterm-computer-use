@@ -6,7 +6,8 @@ usage() {
   cat <<'EOF'
 Usage: ./scripts/build-apple-iconset.sh <master-1024.png> <output.iconset>
 
-Build a macOS .iconset from a square 1024x1024 PNG master asset.
+Build a macOS .iconset from a square 1024x1024 PNG master asset. The 16px,
+32px and 64px slots are rendered by render-icon.cl (requires clack).
 EOF
 }
 
@@ -40,10 +41,15 @@ render_icon() {
   sips -s format png -z "${size}" "${size}" "${source_png}" --out "${destination}" >/dev/null
 }
 
-render_icon 16 "${output_dir}/icon_16x16.png"
-render_icon 32 "${output_dir}/icon_16x16@2x.png"
-render_icon 32 "${output_dir}/icon_32x32.png"
-render_icon 64 "${output_dir}/icon_32x32@2x.png"
+# 16px, 32px and 64px are dedicated optical masters, not downscales.
+render_optical() {
+  clack run "$(dirname "$0")/render-icon.cl" -- "$2" "$1" >/dev/null
+}
+
+render_optical 16 "${output_dir}/icon_16x16.png"
+render_optical 32 "${output_dir}/icon_16x16@2x.png"
+render_optical 32 "${output_dir}/icon_32x32.png"
+render_optical 64 "${output_dir}/icon_32x32@2x.png"
 render_icon 128 "${output_dir}/icon_128x128.png"
 render_icon 256 "${output_dir}/icon_128x128@2x.png"
 render_icon 256 "${output_dir}/icon_256x256.png"

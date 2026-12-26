@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.13.0
+
+**Native Clack macOS runtime, red-phosphor app icon, and fixed Screen Recording permission checks.**
+
+- **Clack macOS runtime**: the macOS app and CLI now run directly in Clack with a compiled Objective-C/C Accessibility, SkyLight, and ScreenCaptureKit platform layer (845 KB arm64 / 1.8 MB universal vs 8.63 MB Swift). Parallel Mach-IPC AX row walking, parallel BFS query frontiers, parallel screenshot capture, single-roundtrip Unix socket proxying, and P-core QoS (`NSActivityLatencyCritical`) cut `list_apps` from 232 ms to 5.3 ms (44× faster), `get_app_state` from 1,058 ms to 25.2 ms (42× faster), and `get_app_state` with a 1440px screenshot from 1,069 ms to 39.8 ms (27× faster).
+- **Screen Recording permission fix**: `doctor` (including `--status-only`) and bare app launches now always query permissions through the LaunchServices-launched signed `.app` agent instead of falling back to the calling terminal process, automatically refresh stale per-process TCC caches when Screen Recording is newly enabled, return a JSON boolean for `allGranted`, guard ScreenCaptureKit with `CGPreflightScreenCaptureAccess()`, and never prompt to re-enable already-granted permissions.
+- **App icon**: replaced the app, `.icns`, and plugin SVG icons with a unified red-phosphor cursor-in-frame design generated from `scripts/render-icon.cl`, with dedicated 16px, 32px, and 64px crisp renders.
+
 ## 0.12.0
 
 **No Node.js or npm anywhere.** The command line, client installers, settings, update check and release packaging are now Clack or shell; the Swift (macOS) and Go (Linux, Windows) runtimes are unchanged.

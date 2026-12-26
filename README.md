@@ -21,6 +21,16 @@ The same tool, loaded two ways:
 
 Measured on version 0.10.2 with the 11 macOS tools. [Method and breakdown](docs/context-cost.md).
 
+Native Clack macOS runtime vs the prior Swift app (stock defaults, Activity Monitor, median CLI wall time):
+
+| Operation | Swift app (0.11) | Clack native (0.13) | Speedup |
+| --- | ---: | ---: | ---: |
+| `list_apps` | 232.1 ms | 5.3 ms | 44× |
+| `get_app_state` (no screenshot) | 1,058.0 ms | 25.2 ms | 42× |
+| `get_app_state` (1440px PNG) | 1,069.0 ms | 39.8 ms | 27× |
+| `query` (`--role button --limit 5`) | 55.5 ms | 10.3 ms | 5.4× |
+| `doctor --status-only` | 44.8 ms | 4.6 ms | 9.8× |
+
 ## Install
 
 **macOS 14 or newer**, with Python 3.8 or newer and an administrator account. The installer checks the signature and Apple's notarization:
@@ -76,8 +86,10 @@ The last command returns the window's buttons and fields, each with a number the
 - No telemetry, analytics or crash reports. Desktop control works offline.
 - Screenshots and text go to your agent, which may send them to its model provider.
 - In a terminal, at most one anonymous update check a day. `ULTRATERM_COMPUTER_USE_NO_UPDATE_CHECK=1` turns it off.
-- [PRIVACY.md](PRIVACY.md) lists every file and how to delete it.
+- [PRIVACY.md](./PRIVACY.md) lists every file and how to delete it.
 
 ## License
 
-[MIT](LICENSE). It began as a copy of [open-codex-computer-use](https://github.com/iFurySt/open-codex-computer-use); see [third-party notices](THIRD_PARTY_NOTICES.md). Part of [Pareto Cybernetics](https://paretocybernetics.com/projects/ultraterm-computer-use/).
+[MIT](LICENSE). It began as a copy of [open-codex-computer-use](https://github.com/iFurySt/open-codex-computer-use); see [third-party notices](THIRD_PARTY_NOTICES.md).
+
+Part of [Pareto Cybernetics](https://paretocybernetics.com/projects/ultraterm-computer-use/).

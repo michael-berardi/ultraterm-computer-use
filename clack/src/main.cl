@@ -2,6 +2,11 @@
 //! Every other command goes unchanged to the native Swift (macOS) or Go runtime.
 mod clients;
 mod config;
+mod mcp;
+mod native;
+mod proxy;
+mod runtime;
+mod tools;
 mod update;
 mod util;
 
@@ -102,6 +107,12 @@ fn native_path() -> Result<String, String> {
     if cfg!(target_os = "macos") {
         for base in [util::home(), String::new()] {
             candidates.push(format!("{}/Applications/UltraTerm Computer Use.app/Contents/MacOS/UltraTermComputerUse", base));
+        }
+    }
+    if native::is_native_macos() {
+        let self_exe = util::exe_path();
+        if !self_exe.is_empty() {
+            return Ok(self_exe);
         }
     }
     for c in &candidates {
@@ -405,6 +416,9 @@ fn install_codex_plugin(args: &[String]) -> Result<String, String> {
 }
 
 fn help_for(command: &str) -> Option<String> {
+    if tools::is_known_tool(command) {
+        return tools::tools_text(Some(command)).ok();
+    }
     match command {
         "update" => Some(update::HELP.to_string()),
         "config" => Some(config::HELP.to_string()),
@@ -423,7 +437,11 @@ fn printed(result: Result<String, String>) -> Result<i32, String> {
 
 /// The signed app updates itself; release-archive installs update here.
 fn native_updates() -> bool {
-    cfg!(target_os = "macos") && util::env_var("ULTRATERM_COMPUTER_USE_RELEASE_UPDATER").is_none()
+    false
+}
+
+fn use_external_native() -> bool {
+    !native::is_native_macos() || util::env_var("ULTRATERM_COMPUTER_USE_NATIVE").is_some()
 }
 
 fn run(args: &[String]) -> Result<i32, String> {
@@ -453,6 +471,10 @@ fn run(args: &[String]) -> Result<i32, String> {
                 return Ok(0);
             }
         }
+        if !use_external_native() {
+            println!("{}", HELP);
+            return Ok(0);
+        }
         return delegate(&native_path()?, args);
     }
     if wants_help && !(command == "update" && native_updates()) {
@@ -468,7 +490,7 @@ fn run(args: &[String]) -> Result<i32, String> {
         }
         "config" => printed(config::command(&rest)),
         "capabilities" => capabilities(&rest),
-        "update" => if native_updates() {
+        "update" => if use_external_native() && util::env_var("ULTRATERM_COMPUTER_USE_RELEASE_UPDATER").is_none() {
             delegate(&native_path()?, args)
         } else {
             update::command(&rest)
@@ -491,6 +513,12 @@ fn run(args: &[String]) -> Result<i32, String> {
         "install-dsh-mcp" => install_dsh(&rest),
         "install-codex-plugin" => printed(install_codex_plugin(&rest)),
         _ => {
+            if !use_external_native() {
+                if command != "mcp" && command != "turn-ended" && command != "__ultraterm-computer-use-app-agent" && !command.is_empty() && !rest.iter().any(|a| a == "--json") {
+                    update::notice();
+                }
+                return runtime::dispatch_native_macos(&command, &rest);
+            }
             let native = native_path()?;
             let mut forwarded = args.to_vec();
             if command == "batch" {
@@ -505,7 +533,7 @@ fn run(args: &[String]) -> Result<i32, String> {
 }
 
 fn main() {
-    let args: Vec<String> = std::env::args().skip(1).collect();
+    let args: Vec<String> = std::env::args().skip(1).filter(|a| !a.starts_with("-psn_")).collect();
     match run(&args) {
         Ok(code) => std::process::exit(code),
         Err(message) => {

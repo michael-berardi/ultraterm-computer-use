@@ -314,21 +314,12 @@ fi
 mkdir -p "${macos_dir}" "${resources_dir}"
 
 case "${arch_mode}" in
-  native)
-    cp "$(build_binary "" "")" "${macos_dir}/UltraTermComputerUse"
-    ;;
-  arm64)
-    cp "$(build_binary "arm64-apple-macosx14.0" ".build/arm64-${configuration}")" "${macos_dir}/UltraTermComputerUse"
-    ;;
-  x86_64)
-    cp "$(build_binary "x86_64-apple-macosx14.0" ".build/x86_64-${configuration}")" "${macos_dir}/UltraTermComputerUse"
-    ;;
-  universal)
-    arm_binary="$(build_binary "arm64-apple-macosx14.0" ".build/arm64-${configuration}")"
-    x86_binary="$(build_binary "x86_64-apple-macosx14.0" ".build/x86_64-${configuration}")"
-    lipo -create -output "${macos_dir}/UltraTermComputerUse" "${arm_binary}" "${x86_binary}"
-    ;;
+  x86_64) clack_arch=amd64 ;;
+  universal) clack_arch=universal ;;
+  arm64) clack_arch=arm64 ;;
+  *) clack_arch=arm64; [[ "$(uname -m)" == x86_64 ]] && clack_arch=amd64 ;;
 esac
+scripts/build-cli.sh darwin "${clack_arch}" "${macos_dir}/UltraTermComputerUse" >/dev/null
 
 chmod +x "${macos_dir}/UltraTermComputerUse"
 
@@ -437,7 +428,9 @@ case "${arch_mode}" in
   *) cli_arch=arm64; [[ "${arch_mode}" == native && "$(uname -m)" == x86_64 ]] && cli_arch=amd64 ;;
 esac
 cli_path="${contents_dir}/Helpers/ultraterm-computer-use-cli"
-scripts/build-cli.sh darwin "${cli_arch}" "${cli_path}" >/dev/null
+mkdir -p "${contents_dir}/Helpers"
+cp "${macos_dir}/UltraTermComputerUse" "${cli_path}"
+chmod +x "${cli_path}"
 share_dir="${resources_dir}/share"
 mkdir -p "${share_dir}/plugins" "${share_dir}/skills" "${share_dir}/.agents"
 ditto plugins/ultraterm-computer-use "${share_dir}/plugins/ultraterm-computer-use"

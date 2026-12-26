@@ -26,6 +26,7 @@ stage="$(mktemp -d "${TMPDIR:-/tmp}/utcu-cli.XXXXXX")"
 trap 'rm -rf "$stage"' EXIT
 cp "$repo_root/clack/clack.toml" "$stage/"
 cp -R "$repo_root/clack/src" "$stage/src"
+[[ -d "$repo_root/clack/platform" ]] && cp -R "$repo_root/clack/platform" "$stage/platform"
 if [[ -n "$slug" ]]; then
   sed "s#$placeholder#$slug#" "$repo_root/clack/src/update.cl" > "$stage/src/update.cl"
 fi
@@ -57,6 +58,7 @@ case "$platform-$arch" in
       done
       export CC="$stage/aarch64-linux-gnu-gcc"
       cp "$repo_root/clack/clack.toml" "$stage/" && cp -R "$repo_root/clack/src" "$stage/src"
+      [[ -d "$repo_root/clack/platform" ]] && cp -R "$repo_root/clack/platform" "$stage/platform"
       [[ -z "$slug" ]] || sed "s#$placeholder#$slug#" "$repo_root/clack/src/update.cl" > "$stage/src/update.cl"
     fi
     build aarch64-unknown-linux-gnu "$stage/cli"

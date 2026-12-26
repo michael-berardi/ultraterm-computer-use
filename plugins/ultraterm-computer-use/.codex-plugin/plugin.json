@@ -1,6 +1,6 @@
 {
   "name": "ultraterm-computer-use",
-  "version": "0.12.0",
+  "version": "0.13.0",
   "description": "Local desktop control for agents, driven by a skill and the ultraterm-computer-use CLI. Works in the background.",
   "author": {
     "name": "UltraTerm Computer Use contributors",
@@ -39,7 +39,7 @@
       "Fill in this form in the background and pass state_id with every action",
       "Find the Save button with a targeted query and press it"
     ],
-    "brandColor": "#0E7490",
+    "brandColor": "#FF281A",
     "composerIcon": "./assets/ultraterm-computer-use-small.svg",
     "logo": "./assets/ultraterm-computer-use.svg",
     "screenshots": []
