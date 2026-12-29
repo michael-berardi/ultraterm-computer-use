@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.13.2
+
+- Rebuilt and verified the macOS app and the macOS, Linux and Windows command lines on Clack 0.10.12. Building from source now asks for Clack 0.10.12 or newer.
+
 ## 0.13.1
 
 - Rebuilt and verified the macOS app and the macOS, Linux and Windows command lines on Clack 0.10.11. Building from source now asks for Clack 0.10.11 or newer.
