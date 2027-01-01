@@ -10,7 +10,7 @@ platform="${1:?usage: build-cli.sh <darwin|linux|windows> <arch> <output-file>}"
 arch="${2:?missing arch}"
 output="${3:?missing output file}"
 placeholder="your-org/ultraterm-computer-use"
-command -v clack >/dev/null 2>&1 || { echo "build-cli: clack 0.10.12 or newer is required" >&2; exit 1; }
+command -v clack >/dev/null 2>&1 || { echo "build-cli: clack 0.10.13 or newer is required" >&2; exit 1; }
 
 plugin_version="$(python3 -c 'import json,sys; print(json.load(open(sys.argv[1]))["version"])' "$repo_root/plugins/ultraterm-computer-use/.codex-plugin/plugin.json")"
 grep -qx "version = \"$plugin_version\"" "$repo_root/clack/clack.toml" ||
