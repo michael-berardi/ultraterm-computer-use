@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.13.4
+
+- Rebuilt and verified the macOS app and the macOS, Linux and Windows command lines on Clack 0.11.0. Building from source now asks for Clack 0.11.0 or newer.
+
 ## 0.13.3
 
 - Rebuilt and verified the macOS app and the macOS, Linux and Windows command lines on Clack 0.10.13 (fixing borrowed-view use-after-free in `splitn`/`rsplitn` and view-returning calls). Building from source now asks for Clack 0.10.13 or newer.

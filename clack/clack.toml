@@ -1,6 +1,6 @@
 [package]
 name = "ultraterm-computer-use-cli"
-version = "0.13.3"
+version = "0.13.4"
 
 [build]
 macos_c_flags = ["-Iplatform/macos", "-O3", "-fobjc-arc", "-Wno-deprecated-declarations"]
